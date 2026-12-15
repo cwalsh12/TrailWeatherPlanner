@@ -1,0 +1,31 @@
+name: CI                         # name shown in the Actions tab
+
+on:                              # which events start this workflow
+  pull_request:                  # any PR, opened or updated
+  push:
+    branches: [main]             # and pushes to main (after merges)
+
+jobs:
+  test:                          # job id; this is the check name you'll require in branch protection
+    runs-on: ubuntu-latest       # fresh Linux machine from GitHub
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4          # downloads your repo onto the machine
+
+      - name: Set up Python
+        uses: actions/setup-python@v5      # installs Python
+        with:
+          python-version: "3.13"
+          cache: pip                       # reuses downloaded packages between runs (faster)
+
+      - name: Install package and dev tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Lint with ruff
+        run: ruff check .
+
+      - name: Run tests
+        run: pytest
